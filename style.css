@@ -1249,3 +1249,41 @@ img{max-width:100%;display:block}
   .bank-ticker{overflow-x:auto}
   .bank-ticker-group[aria-hidden="true"]{display:none}
 }
+
+/* BANK LOGO SIZE & ALIGNMENT FIX */
+.bank-ticker-group {
+  align-items: center !important;
+}
+
+.bank-logo-chip {
+  min-height: 76px !important;
+  height: 76px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  padding: 12px 18px !important;
+}
+
+.bank-logo-chip img {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  object-fit: contain !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+.bank-logo-chip span {
+  white-space: nowrap !important;
+  font-size: 12px !important;
+}
+
+.razorpay-logo {
+  width: 46px !important;
+  height: 46px !important;
+  object-fit: contain !important;
+}
