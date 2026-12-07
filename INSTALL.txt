@@ -1,0 +1,46 @@
+ARVELLA CLUB — DESTINATION COLLECTION UPGRADE
+================================================
+
+What is included
+- india.html: renders all 30 India records from destination-data.js.
+- world.html: renders all 30 World records from destination-data.js.
+- destination-collection.js: card rendering, destination search and detail links.
+- destination-collection.css: responsive premium collection-card styling.
+- destination.html: shared destination-detail template.
+- destination.js: detail renderer using the existing database schema.
+- arvella-images.js: revised Wikimedia Commons image loader with safer filtering,
+  browser-side mapping, lazy loading and graceful unavailable-image styling.
+
+Files intentionally not deleted
+- destination-runtime.js
+- destination-image-loader.js
+
+They are not loaded by the replacement pages above. Leave them in the repository
+until you have confirmed that no other page references them. Do not delete scripts
+blindly.
+
+GitHub installation
+1. Open the club-arvella repository.
+2. Switch to branch: luxury-redesign.
+3. Replace the matching files in this package in that branch only.
+4. Add destination-collection.js and destination-collection.css.
+5. Keep your existing destination-data.js unchanged.
+6. Confirm these existing files are present in the branch:
+   style.css, script.js, explore.css, destination-detail.css,
+   assets/club-arvella-logo.png.
+7. Commit the changes to luxury-redesign only. Do not merge to main or deploy
+   production until the preview is checked.
+
+Image notes
+- Images are requested from Wikimedia Commons using each destination's existing
+  heroQuery and place imageQuery.
+- Search results are not manually curated or guaranteed to be perfect matches.
+  Review the image assignments in the browser before publishing.
+- Image mappings are stored per visitor's browser. They are not globally shared.
+- If no usable image is found, the frame keeps its designed gradient fallback.
+
+Destination URLs
+- India: destination.html?region=india&place=kashmir
+- World: destination.html?region=world&place=dubai
+
+The 6-day itinerary is a suggested planning framework, not a confirmed package.
