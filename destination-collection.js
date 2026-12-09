@@ -19,7 +19,7 @@
     const href = `destination.html?region=${region}&place=${slug}`;
     const query = destination.heroQuery || `${destination.name}, ${destination.country || ""}, travel destination`;
     return `
-      <article class="package-card reveal destination-collection-card">
+      <article class="package-card destination-collection-card">
         <a class="destination-card-media" href="${href}" aria-label="Explore ${escapeHTML(destination.name)}">
           <img data-arvella-image data-image-key="${region}:${escapeHTML(destination.slug)}:collection"
                data-image-query="${escapeHTML(query)}" data-image-width="1100"
