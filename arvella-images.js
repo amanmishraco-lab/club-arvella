@@ -1,13 +1,15 @@
 /*
-  ARVELLA CLUB image engine
-  - Wikimedia Commons only; no random-image services.
-  - Stable per-slot mapping is cached in this browser.
-  - Filters obvious non-photographic results and avoids reusing page IDs.
-  - Lazy-loads collection cards and supports eager destination hero images.
+  ARVELLA CLUB destination image engine v5
+  - Wikimedia Commons photographs only.
+  - Scores titles/captions/categories against destination query.
+  - Rejects graphics, screenshots, documents, logos and weak matches.
+  - Never substitutes an unrelated image: branded fallback instead.
+  - Keeps the four South Korea custom image paths.
 */
 (() => {
   "use strict";
- const STORE = "club_arvella_images_v5";
+
+  const STORE = "club_arvella_images_v5";
   const MAX_USED = 1500;
   const state = (() => {
     try {
@@ -19,6 +21,7 @@
   state.used ||= [];
   const used = new Set(state.used);
   const pending = new Map();
+
   const fixedImages = {
     "world:south-korea:hero": "/assets/south-korea-jeju island.jpg",
     "world:south-korea:place:1": "/assets/SK HERO.jpg",
@@ -26,26 +29,40 @@
     "world:south-korea:place:3": "/assets/SK-Seoul.jpg"
   };
 
+  const blocked = /\b(logo|map|flag|diagram|poster|icon|coat of arms|seal|emblem|screenshot|screen shot|website|webpage|book cover|magazine|newspaper|document|brochure|collage|illustration|painting|drawing|chart|graphic|banner|advertisement|ad)\b/i;
+  const stop = new Set(["travel","destination","landscape","scenic","tourism","tourist","holiday","vacation","india","world","photo","photograph","image","the","and","of","in","at","for"]);
+  const normalize = s => String(s || "").toLowerCase().normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const tokens = s => normalize(s).split(/\s+/).filter(t => t.length > 2 && !stop.has(t));
+
   function save() {
     state.used = [...used].slice(-MAX_USED);
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {}
   }
 
-  const normalize = value => String(value || "").trim().toLowerCase();
-  const blockedTitle = /\b(logo|map|flag|diagram|poster|icon|coat of arms|seal|emblem)\b/i;
+  function queryTerms(query) {
+    return [...new Set(tokens(query))];
+  }
 
   async function searchCommons(query, width) {
     const params = new URLSearchParams({
-      action: "query", generator: "search", gsrsearch: query,
-      gsrnamespace: "6", gsrlimit: "24",
-      prop: "imageinfo", iiprop: "url|size|mime",
-      iiurlwidth: String(width), format: "json", origin: "*"
+      action: "query",
+      generator: "search",
+      gsrsearch: `filetype:bitmap ${query}`,
+      gsrnamespace: "6",
+      gsrlimit: "40",
+      prop: "imageinfo|categories",
+      iiprop: "url|size|mime|extmetadata",
+      iiurlwidth: String(width),
+      cllimit: "20",
+      format: "json",
+      origin: "*"
     });
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 9000);
+    const timer = setTimeout(() => controller.abort(), 12000);
     try {
       const response = await fetch("https://commons.wikimedia.org/w/api.php?" + params, {
-        signal: controller.signal, cache: "force-cache"
+        signal: controller.signal, cache: "no-cache"
       });
       if (!response.ok) throw new Error(`Wikimedia returned ${response.status}`);
       const json = await response.json();
@@ -53,52 +70,89 @@
     } finally { clearTimeout(timer); }
   }
 
-  function usable(page) {
-    const info = page?.imageinfo?.[0];
-    if (!info?.thumburl || !info?.url) return false;
-    if ((info.mime || "").toLowerCase().includes("svg")) return false;
-    if ((info.width || 0) < 700 || (info.height || 0) < 400) return false;
-    if (blockedTitle.test(String(page.title || ""))) return false;
-    return !used.has(String(page.pageid));
+  function metadataText(page) {
+    const info = page?.imageinfo?.[0] || {};
+    const meta = info.extmetadata || {};
+    const plain = value => String(value?.value || "").replace(/<[^>]*>/g, " ");
+    const cats = (page.categories || []).map(c => c.title || "").join(" ");
+    return normalize([
+      page.title, plain(meta.ImageDescription), plain(meta.ObjectName), cats
+    ].join(" "));
   }
 
-  async function resolve(key, query, width = 1200) {
+  function relevance(page, terms) {
+    const info = page?.imageinfo?.[0];
+    if (!info?.thumburl || !info?.url) return -100;
+    if ((info.mime || "").toLowerCase().includes("svg")) return -100;
+    if ((info.width || 0) < 1000 || (info.height || 0) < 600) return -100;
+    if (blocked.test(page.title || "")) return -100;
+
+    const text = metadataText(page);
+    if (blocked.test(text)) return -100;
+
+    const title = normalize(page.title || "");
+    let score = 0;
+    for (const term of terms) {
+      if (title.includes(term)) score += 5;
+      else if (text.includes(term)) score += 2;
+    }
+
+    // A photo title with the exact place/destination token should win over
+    // broad category matches. Reject candidates with no meaningful overlap.
+    const meaningful = terms.filter(t => t.length >= 4);
+    const matched = meaningful.filter(t => text.includes(t)).length;
+    if (meaningful.length && matched === 0) return -100;
+    if (matched === 1 && meaningful.length >= 3) score -= 2;
+
+    const titleLower = title;
+    if (/\b(view|panorama|aerial|mountain|lake|beach|temple|palace|fort|city|coast|valley|island)\b/.test(titleLower)) score += 1;
+    return score;
+  }
+
+  async function resolve(key, query, width = 1400) {
     if (fixedImages[key]) {
       return { pageid: `fixed-${key}`, src: fixedImages[key], original: fixedImages[key], title: key };
     }
     if (state.map[key]) return state.map[key];
     if (pending.has(key)) return pending.get(key);
+
     const job = (async () => {
       const cleaned = String(query || "").replace(/\s+/g, " ").trim();
-      const queries = [...new Set([
-        cleaned,
-        cleaned.replace(/,\s*(landmark travel|scenic travel landscape)/i, ""),
-        cleaned.split(",").slice(0, 2).join(",").trim()
-      ].filter(Boolean))];
+      const terms = queryTerms(cleaned);
+      if (!cleaned || !terms.length) return null;
 
-      for (const q of queries) {
-        try {
-          const pages = await searchCommons(q, width);
-          for (const page of pages) {
-            if (!usable(page)) continue;
-            const info = page.imageinfo[0];
-            const value = {
-              pageid: String(page.pageid),
-              src: info.thumburl,
-              original: info.url,
-              title: page.title || q
-            };
-            used.add(value.pageid);
-            state.map[key] = value;
-            save();
-            return value;
-          }
-        } catch (error) {
-          // Try the next query; a missing image must not break the page.
+      // Use the complete, specific query only. Broad fallback queries were
+      // the source of unrelated images in the previous engine.
+      try {
+        const pages = await searchCommons(cleaned, width);
+        const ranked = pages
+          .map(page => ({ page, score: relevance(page, terms) }))
+          .filter(item => item.score >= Math.max(5, Math.min(10, terms.length * 2)))
+          .sort((a, b) => b.score - a.score);
+
+        for (const item of ranked) {
+          const page = item.page;
+          const id = String(page.pageid);
+          if (used.has(id)) continue;
+          const info = page.imageinfo[0];
+          const value = {
+            pageid: id,
+            src: info.thumburl,
+            original: info.url,
+            title: page.title || cleaned,
+            score: item.score
+          };
+          used.add(id);
+          state.map[key] = value;
+          save();
+          return value;
         }
+      } catch (error) {
+        // A failed image lookup intentionally falls through to the branded placeholder.
       }
       return null;
     })();
+
     pending.set(key, job);
     try { return await job; }
     finally { pending.delete(key); }
@@ -107,6 +161,7 @@
   function markUnavailable(img) {
     img.classList.add("image-unavailable");
     img.dataset.imageState = "done";
+    img.removeAttribute("src");
     const frame = img.closest(".destination-card-media, .detail-hero, .place-card, .place-image");
     if (frame) {
       frame.classList.add("image-fallback");
@@ -119,8 +174,8 @@
     if (!img || img.dataset.imageState === "loading" || img.dataset.imageState === "done") return;
     img.dataset.imageState = "loading";
     const key = img.dataset.imageKey || `dom:${[...document.querySelectorAll("[data-arvella-image]")].indexOf(img)}`;
-    const query = img.dataset.imageQuery || img.alt || "travel destination";
-    const width = Math.min(1600, Math.max(900, Number(img.dataset.imageWidth || 1200)));
+    const query = img.dataset.imageQuery || img.alt || "";
+    const width = Math.min(1800, Math.max(1000, Number(img.dataset.imageWidth || 1400)));
     try {
       const value = await resolve(key, query, width);
       if (!value) { markUnavailable(img); return; }
@@ -128,7 +183,7 @@
       img.onerror = () => markUnavailable(img);
       img.src = value.src;
       img.dataset.imagePageid = value.pageid;
-      // Cached images can finish before onload is assigned in some browsers.
+      img.dataset.imageTitle = value.title || "";
       if (img.complete && img.naturalWidth > 0) img.classList.add("image-ready");
       img.dataset.imageState = "done";
     } catch {
