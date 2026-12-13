@@ -1,62 +1,134 @@
+
 (() => {
   "use strict";
+
   const grid = document.getElementById("destinationGrid");
   if (!grid) return;
 
-  const region = grid.dataset.region === "world" ? "world" : "india";
-  const data = window.CLUB_ARVELLA_DESTINATIONS;
-  const destinations = Array.isArray(data?.[region]) ? data[region] : [];
+  const region = grid.dataset.region === "world"
+    ? "world"
+    : "india";
+
+  const data = window.CLUB_ARVELLA_DESTINATIONS?.[region];
+  const destinations = Array.isArray(data) ? data : [];
+
   const search = document.getElementById("destinationSearch");
   const count = document.getElementById("destinationCount");
   const empty = document.getElementById("destinationEmpty");
 
-  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-  })[char]);
+  let limit = 20;
 
-  function card(destination) {
-    const slug = encodeURIComponent(destination.slug);
-    const href = `destination.html?region=${region}&place=${slug}`;
-    const query = destination.heroQuery || `${destination.name}, ${destination.country || ""}, travel destination`;
+  const more = document.createElement("button");
+  more.id = "destinationMore";
+  more.type = "button";
+  grid.after(more);
+
+  const esc = value => String(value ?? "").replace(
+    /[&<>"']/g,
+    char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]
+  );
+
+  function card(d) {
+    const href =
+      `destination.html?region=${region}&place=${encodeURIComponent(d.slug)}`;
+
     return `
-      <article class="package-card destination-collection-card">
-        <a class="destination-card-media" href="${href}" aria-label="Explore ${escapeHTML(destination.name)}">
-          <img data-arvella-image data-image-key="${region}:${escapeHTML(destination.slug)}:collection"
-               data-image-query="${escapeHTML(query)}" data-image-width="1100"
-               alt="${escapeHTML(destination.name)} travel landscape" width="1100" height="825"
-               loading="lazy" decoding="async">
+      <article class="destination-collection-card">
+
+        <a class="destination-card-media" href="${href}">
+          <img
+            data-arvella-image
+            data-image-key="${region}:${esc(d.slug)}:collection"
+            data-image-query="${esc(d.heroQuery || d.name)}"
+            data-image-width="1400"
+            alt="${esc(d.name)}"
+            loading="lazy"
+            decoding="async">
         </a>
+
         <div class="destination-card-copy">
-          <div class="eyebrow">${region === "india" ? "INDIA COLLECTION" : "INTERNATIONAL COLLECTION"}</div>
-          <h3>${escapeHTML(destination.name)}</h3>
-          <p>${escapeHTML(destination.description || destination.tagline || "Discover this destination with Club Arvella.")}</p>
-          <div class="destination-card-meta">
-            <span>${escapeHTML(destination.bestTime || "Seasonal")}</span>
-            <span>${escapeHTML(destination.duration || "Tailored stay")}</span>
+
+          <div class="eyebrow">
+            ${esc(d.country)}
           </div>
-          <a class="text-link" href="${href}">Discover destination&nbsp; →</a>
+
+          <h3>${esc(d.name)}</h3>
+
+          <p>
+            ${esc(d.description || d.tagline)}
+          </p>
+
+          <div class="destination-card-meta">
+            <span>${esc(d.bestTime)}</span>
+            <span>${esc(d.duration)}</span>
+          </div>
+
+          <a class="text-link" href="${href}">
+            Discover destination →
+          </a>
+
         </div>
-      </article>`;
+
+      </article>
+    `;
   }
 
-  function render(term = "") {
-    const needle = term.trim().toLocaleLowerCase();
-    const filtered = destinations.filter(item =>
-      [item.name, item.country, item.tagline, item.description]
-        .filter(Boolean).join(" ").toLocaleLowerCase().includes(needle)
+  function render() {
+
+    const q = (search?.value || "")
+      .trim()
+      .toLowerCase();
+
+    const filtered = destinations.filter(d =>
+      [
+        d.name,
+        d.country,
+        d.tagline,
+        d.description,
+        ...(d.places || []).map(p => p.name)
+      ]
+      .join(" ")
+      .toLowerCase()
+      .includes(q)
     );
-    grid.innerHTML = filtered.map(card).join("");
-    count.textContent = `${filtered.length} of ${destinations.length} destinations`;
-    empty.hidden = filtered.length !== 0;
-    if (window.ArvellaImages) window.ArvellaImages.observe(grid);
+
+    const shown = filtered.slice(0, limit);
+
+    grid.innerHTML = shown.map(card).join("");
+
+    if (count) {
+      count.textContent =
+        `Showing ${shown.length} of ${filtered.length} destinations`;
+    }
+
+    if (empty) {
+      empty.hidden = filtered.length !== 0;
+    }
+
+    more.hidden = shown.length >= filtered.length;
+
+    more.textContent =
+      `Explore More Destinations (+${filtered.length - shown.length})`;
+
+    window.ArvellaImages?.observe(grid);
   }
 
-  if (!destinations.length) {
-    count.textContent = "Destination collection is temporarily unavailable.";
-    empty.hidden = false;
-    return;
-  }
+  more.addEventListener("click", () => {
+    limit += 10;
+    render();
+  });
+
+  search?.addEventListener("input", () => {
+    limit = 20;
+    render();
+  });
 
   render();
-  search?.addEventListener("input", () => render(search.value));
+
 })();
