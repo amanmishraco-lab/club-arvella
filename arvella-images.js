@@ -160,6 +160,30 @@ async function getDestinationPhoto(key, width) {
 }
 
   async function resolve(key, query, width = 1400) {
+// ARVELLA CLUB — Local India photographs
+
+const [localRegion, localSlug, localSlot] = key.split(":");
+
+if (
+  localRegion === "india" &&
+  ["collection", "hero"].includes(localSlot)
+) {
+  const filename =
+    localSlug === "andaman-islands"
+      ? "andaman"
+      : localSlug;
+
+  const localPath =
+    `/assets/destinations/india/${filename}.jpg`;
+
+  return {
+    pageid: `local-${localSlug}`,
+    src: localPath,
+    original: localPath,
+    title: query
+  };
+}
+
     if (fixedImages[key]) {
       return { pageid: `fixed-${key}`, src: fixedImages[key], original: fixedImages[key], title: key };
     }
