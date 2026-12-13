@@ -188,3 +188,33 @@
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ARVELLA CLUB — Equal Height Cards */
+
+#destinationGrid {
+  align-items: stretch !important;
+}
+
+#destinationGrid .destination-collection-card {
+  height: 100% !important;
+}
+
+#destinationGrid .destination-card-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1;
+}
+
+#destinationGrid .destination-card-copy p {
+  min-height: 63px;
+}
+
+#destinationGrid .destination-card-meta {
+  min-height: 65px;
+  align-content: flex-start;
+}
+
+#destinationGrid .text-link {
+  margin-top: auto !important;
+  padding-top: 15px;
+}
