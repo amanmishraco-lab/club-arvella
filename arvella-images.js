@@ -9,7 +9,7 @@
 (() => {
   "use strict";
 
-  const STORE = "club_arvella_images_v5";
+  const STORE = "club_arvella_images_v6";
   const MAX_USED = 1500;
   const state = (() => {
     try {
