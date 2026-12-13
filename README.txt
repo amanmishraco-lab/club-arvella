@@ -1,26 +1,20 @@
-ARVELLA CLUB - EXPLORE INDIA
+ARVELLA CLUB — NEW LUXURY WEBSITE STARTER
 
-This package mirrors the Explore World design exactly:
-- Same navigation height
-- Same hero height
-- Same typography
-- Same filter bar dimensions
-- Same 6-column desktop / 4-column / 3-column / 2-column responsive grid
-- Same card image height, card spacing, typography and CTA
+This is a separate, from-scratch static website prototype. It does not modify the existing website.
 
-Files:
-india.html
-explore.css
-explore-india.js
+FILES
+- index.html: new homepage
+- style.css: complete responsive design system
+- script.js: mobile navigation and demo interactions
+- india.html, world.html, packages.html, membership.html, about.html, contact.html: new page templates
 
-Upload all three files to the same folder as your existing website files.
+IMPORTANT BEFORE PUBLISHING
+1. The enquiry forms are front-end demo forms only. Connect them to the approved company form/email/CRM endpoint before launch.
+2. The membership page preserves the existing hosted Razorpay URL https://rzp.io/rzp/r5RbGmMQ. Confirm plan, amount and terms before payment.
+3. Replace/approve all stock photography with licensed ARVELLA imagery before commercial use.
+4. Verify phone, email, address, legal details, privacy policy and terms with the company.
+5. Destination/package cards are editorial placeholders, not confirmed live inventory or offers.
+6. Google Fonts and Unsplash images require internet access.
 
-The India cards contain explicit image URLs paired directly with each destination object.
-There is no random image API and no generic fallback image.
-The renderer blocks duplicate image URLs from appearing twice in the visible grid.
-
-Destination links use:
-destination.html?region=india&place=SLUG
-
-If your hosting rewrites /destination to destination.html, you can change the href in explore-india.js to:
-destination?region=india&place=SLUG
+DEPLOYMENT
+Upload these new files to the luxury-redesign branch only. Do not merge to main until tested and approved. Configure Cloudflare Pages preview deployment for the branch.
