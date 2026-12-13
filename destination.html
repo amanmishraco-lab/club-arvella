@@ -1,33 +1,451 @@
+
 <!doctype html>
 <html lang="en">
 <head>
+
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <meta name="viewport"
+        content="width=device-width,initial-scale=1">
+
   <title>Destination | ARVELLA CLUB</title>
-  <meta name="description" content="Explore Club Arvella destinations with curated highlights, the best time to visit and a suggested itinerary.">
-  <link rel="stylesheet" href="explore.css">
-  <link rel="stylesheet" href="destination-detail.css">
+
+  <meta name="description"
+        content="Explore ARVELLA CLUB luxury destinations with curated highlights, the best time to visit and thoughtfully designed holiday itineraries.">
+
+  <link rel="stylesheet" href="/explore.css">
+  <link rel="stylesheet" href="/destination-detail.css">
+
+  <link rel="icon"
+        type="image/png"
+        href="/assets/club-arvella-logo.png">
+
+  <style>
+
+    /* ARVELLA CLUB PREMIUM HEADER */
+
+    .ca-nav {
+      background: #102C26;
+      border-bottom: 1px solid rgba(198,166,106,0.35);
+    }
+
+    .ca-nav-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 16px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .ca-brand {
+      display: flex !important;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none !important;
+      flex-shrink: 0;
+    }
+
+    .ca-brand img {
+      display: block !important;
+      width: 64px !important;
+      height: 64px !important;
+      max-width: none !important;
+      object-fit: contain;
+      border-radius: 3px;
+    }
+
+    .ca-brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .ca-brand-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 25px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      line-height: 1.15;
+      color: #C6A66A !important;
+      white-space: nowrap;
+    }
+
+    .ca-brand-tagline {
+      font-family: Arial, sans-serif;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 1.8px;
+      line-height: 1.4;
+      color: #F7F4EC !important;
+      white-space: nowrap;
+    }
+
+    .ca-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .ca-links a {
+      color: #F7F4EC;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.25s ease;
+    }
+
+    .ca-links a:hover {
+      color: #C6A66A;
+    }
+
+    .ca-links .ca-cta {
+      background: #C6A66A;
+      border: 1px solid #C6A66A;
+      color: #102C26 !important;
+      padding: 14px 20px;
+      font-weight: 700;
+    }
+
+    .ca-links .ca-cta:hover {
+      background: #E0C58F;
+      border-color: #E0C58F;
+    }
+
+    .ca-menu {
+      display: none;
+      background: transparent;
+      border: 1px solid #C6A66A;
+      color: #C6A66A;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    /* PREMIUM FOOTER */
+
+    .ca-footer {
+      background: #102C26;
+      color: #F7F4EC;
+    }
+
+    .ca-footer h3 {
+      color: #C6A66A;
+    }
+
+    .ca-footer a {
+      color: #F7F4EC;
+      text-decoration: none;
+    }
+
+    .ca-footer a:hover {
+      color: #C6A66A;
+    }
+
+    .ca-footer-logo {
+      width: 85px;
+      height: 85px;
+      object-fit: contain;
+      margin-bottom: 18px;
+    }
+
+    .ca-footer-company {
+      font-size: 12px;
+      line-height: 1.8;
+      opacity: 0.8;
+    }
+
+    .ca-footer-bottom {
+      border-top: 1px solid rgba(198,166,106,0.25);
+      color: #C6A66A;
+      text-align: center;
+      padding: 22px 15px;
+      font-size: 11px;
+      letter-spacing: 1.2px;
+    }
+
+    /* MOBILE RESPONSIVE HEADER */
+
+    @media (max-width: 1200px) {
+
+      .ca-nav-inner {
+        flex-wrap: wrap;
+        padding: 14px 22px;
+      }
+
+      .ca-menu {
+        display: block !important;
+      }
+
+      .ca-links {
+        display: none !important;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+      }
+
+      .ca-links.is-open {
+        display: flex !important;
+      }
+
+      .ca-links a {
+        padding: 15px 5px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+      }
+
+      .ca-links .ca-cta {
+        margin-top: 12px;
+        text-align: center;
+      }
+
+    }
+
+    @media (max-width: 480px) {
+
+      .ca-nav-inner {
+        padding: 12px 15px;
+        gap: 10px;
+      }
+
+      .ca-brand {
+        gap: 8px;
+      }
+
+      .ca-brand img {
+        width: 44px !important;
+        height: 44px !important;
+      }
+
+      .ca-brand-name {
+        font-size: 18px;
+        letter-spacing: 1.5px;
+      }
+
+      .ca-brand-tagline {
+        font-size: 6px;
+        letter-spacing: 0.8px;
+      }
+
+      .ca-menu {
+        font-size: 10px;
+        padding: 8px 10px;
+      }
+
+    }
+
+  </style>
+
 </head>
+
 <body class="destination-detail">
-<header class="ca-nav">
-  <div class="ca-nav-inner">
-    <a class="ca-brand" href="index.html"><img src="assets/club-arvella-logo.png" alt="Club Arvella"><span>CLUB ARVELLA</span></a>
-    <button class="ca-menu" id="caMenu" type="button" aria-expanded="false" aria-controls="caLinks">MENU</button>
-    <nav class="ca-links" id="caLinks">
-      <a href="index.html">HOME</a><a href="india.html">EXPLORE INDIA</a><a href="world.html">EXPLORE WORLD</a>
-      <a href="packages.html">PACKAGES</a><a href="about.html">ABOUT</a><a href="contact.html">CONTACT</a>
-      <a class="ca-cta" href="contact.html">PLAN YOUR TRIP</a>
-    </nav>
-  </div>
-</header>
-<div id="destinationDetail"></div>
-<footer class="ca-footer"><div class="ca-footer-grid">
-  <div><h3>CLUB ARVELLA</h3><p>Luxury stays, thoughtfully planned holidays and personalised journeys.</p></div>
-  <div><h3>Explore</h3><p><a href="india.html">India</a><br><a href="world.html">World</a><br><a href="packages.html">Packages</a></p></div>
-  <div><h3>Plan</h3><p><a href="contact.html">Plan Your Trip</a><br>admin@clubarvella.com<br>+91 91066 95770</p></div>
-</div><div class="ca-footer-bottom">© 2026 ARVELLA CLUB · LUXURY STAYS, TIMELESS MEMORIES</div></footer>
-<script src="destination-data.js"></script>
-<script src="arvella-images.js"></script>
-<script src="destination.js"></script>
+
+  <!-- ================= PREMIUM NAVIGATION ================= -->
+
+  <header class="ca-nav">
+
+    <div class="ca-nav-inner">
+
+      <a class="ca-brand" href="/index.html">
+
+        <img
+          src="/assets/club-arvella-logo.png"
+          alt="ARVELLA CLUB Logo"
+          width="64"
+          height="64">
+
+        <div class="ca-brand-text">
+
+          <span class="ca-brand-name">
+            ARVELLA CLUB
+          </span>
+
+          <span class="ca-brand-tagline">
+            LUXURY STAYS &bull; TIMELESS MEMORIES
+          </span>
+
+        </div>
+
+      </a>
+
+      <button
+        class="ca-menu"
+        id="caMenu"
+        type="button"
+        aria-expanded="false"
+        aria-controls="caLinks">
+
+        MENU
+
+      </button>
+
+      <nav class="ca-links" id="caLinks">
+
+        <a href="/index.html">HOME</a>
+
+        <a href="/india.html">EXPLORE INDIA</a>
+
+        <a href="/world.html">EXPLORE WORLD</a>
+
+        <a href="/packages.html">EXPERIENCES</a>
+
+        <a href="/membership.html">MEMBERSHIP</a>
+
+        <a href="/about.html">OUR STORY</a>
+
+        <a href="/contact.html">CONTACT</a>
+
+        <a class="ca-cta" href="/contact.html">
+          PLAN YOUR TRIP
+        </a>
+
+      </nav>
+
+    </div>
+
+  </header>
+
+  <!-- ================= DESTINATION CONTENT ================= -->
+
+  <div id="destinationDetail"></div>
+
+  <!-- ================= PREMIUM FOOTER ================= -->
+
+  <footer class="ca-footer">
+
+    <div class="ca-footer-grid">
+
+      <div>
+
+        <img
+          class="ca-footer-logo"
+          src="/assets/club-arvella-logo.png"
+          alt="ARVELLA CLUB Logo"
+          loading="lazy">
+
+        <h3>ARVELLA CLUB</h3>
+
+        <p>
+          Luxury stays, thoughtfully planned holidays
+          and personalised journeys.
+        </p>
+
+        <p class="ca-footer-company">
+          Arvella Club Luxury Vacations Private Limited
+        </p>
+
+      </div>
+
+      <div>
+
+        <h3>Explore</h3>
+
+        <p>
+          <a href="/india.html">Explore India</a><br>
+          <a href="/world.html">Explore World</a><br>
+          <a href="/packages.html">Experiences</a><br>
+          <a href="/membership.html">Membership</a><br>
+          <a href="/about.html">Our Story</a>
+        </p>
+
+      </div>
+
+      <div>
+
+        <h3>Contact Us</h3>
+
+        <p>
+
+          <a href="/contact.html">
+            Plan Your Trip
+          </a>
+
+          <br>
+
+          <a href="mailto:admin@clubarvella.com">
+            admin@clubarvella.com
+          </a>
+
+          <br>
+
+          <a href="tel:+919106695770">
+            +91 91066 95770
+          </a>
+
+          <br>
+
+          <a href="https://clubarvella.com">
+            www.clubarvella.com
+          </a>
+
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="ca-footer-bottom">
+
+      &copy; 2026 ARVELLA CLUB
+      &bull; LUXURY STAYS, TIMELESS MEMORIES
+      &bull; ALL RIGHTS RESERVED
+
+    </div>
+
+  </footer>
+
+  <!-- ================= EXISTING DESTINATION ENGINE ================= -->
+
+  <script src="/destination-data.js"></script>
+  <script src="/arvella-images.js"></script>
+  <script src="/destination.js"></script>
+
+  <!-- ================= MOBILE MENU ================= -->
+
+  <script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+      const menu = document.getElementById("caMenu");
+      const links = document.getElementById("caLinks");
+
+      if (!menu || !links) return;
+
+      menu.onclick = function (event) {
+
+        event.stopImmediatePropagation();
+
+        const isOpen = links.classList.toggle("is-open");
+
+        menu.setAttribute(
+          "aria-expanded",
+          String(isOpen)
+        );
+
+        menu.textContent = isOpen ? "CLOSE" : "MENU";
+
+      };
+
+      links.querySelectorAll("a").forEach(function (link) {
+
+        link.addEventListener("click", function () {
+
+          links.classList.remove("is-open");
+
+          menu.setAttribute("aria-expanded", "false");
+
+          menu.textContent = "MENU";
+
+        });
+
+      });
+
+    });
+
+  </script>
+
 </body>
 </html>
