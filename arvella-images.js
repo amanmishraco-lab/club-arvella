@@ -159,7 +159,24 @@ async function getDestinationPhoto(key, width) {
   };
 }
 
-  async function resolve(key, query, width = 1400) {
+  async function resolve(key, query, width = 1400) {const localPlace = key.match(
+  /^india:([a-z0-9-]+):place:([1-3])$/
+);
+
+if (localPlace) {
+  const slug = localPlace[1];
+  const number = localPlace[2];
+
+  const path =
+    `/assets/destinations/india/${slug}-${number}.jpg`;
+
+  return {
+    pageid: `local-${key}`,
+    src: path,
+    original: path,
+    title: key
+  };
+}
 // ARVELLA CLUB — Local India photographs
 
 const [localRegion, localSlug, localSlot] = key.split(":");
