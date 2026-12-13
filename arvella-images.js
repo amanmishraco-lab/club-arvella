@@ -163,6 +163,20 @@ async function getDestinationPhoto(key, width) {
     if (fixedImages[key]) {
       return { pageid: `fixed-${key}`, src: fixedImages[key], original: fixedImages[key], title: key };
     }
+    
+if (
+  key.endsWith(":collection") ||
+  key.endsWith(":hero")
+) {
+  try {
+    const photo = await getDestinationPhoto(key, width);
+
+    if (photo) return photo;
+  } catch (error) {
+    console.warn("Destination photo unavailable", key);
+  }
+}
+
     if (state.map[key]) return state.map[key];
     if (pending.has(key)) return pending.get(key);
 
