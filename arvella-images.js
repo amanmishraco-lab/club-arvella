@@ -159,7 +159,29 @@ async function getDestinationPhoto(key, width) {
   };
 }
 
-  async function resolve(key, query, width = 1400) {const localPlace = key.match(
+  
+async function resolve(key, query, width = 1400) {
+
+  // WORLD DESTINATION MAIN IMAGES
+  const worldMatch = key.match(
+    /^world:([a-z0-9-]+):(collection|hero)$/
+  );
+
+  if (worldMatch) {
+    const slug = worldMatch[1];
+    const imagePath = `/assets/destinations/world/${slug}.jpg`;
+
+    return {
+      pageid: `local-world-${slug}`,
+      src: imagePath,
+      original: imagePath,
+      title: slug
+    };
+  }
+
+  // EXISTING INDIA SUB-LOCATION IMAGES
+  const localPlace = key.match(
+
   /^india:([a-z0-9-]+):place:([1-3])$/
 );
 
