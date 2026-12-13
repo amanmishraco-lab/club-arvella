@@ -109,6 +109,56 @@
     return score;
   }
 
+const destinationArticles = {
+  "india:kashmir": "Dal Lake",
+  "india:ladakh": "Pangong Tso",
+  "india:himachal-pradesh": "Solang Valley",
+  "india:uttarakhand": "Nainital"
+};
+
+async function getDestinationPhoto(key, width) {
+  const destinationKey = key
+    .split(":")
+    .slice(0, 2)
+    .join(":");
+
+  const article = destinationArticles[destinationKey];
+
+  if (!article) return null;
+
+  const params = new URLSearchParams({
+    action: "query",
+    titles: article,
+    prop: "pageimages",
+    piprop: "thumbnail|name",
+    pithumbsize: String(width),
+    pilicense: "free",
+    redirects: "1",
+    format: "json",
+    origin: "*"
+  });
+
+  const response = await fetch(
+    "https://en.wikipedia.org/w/api.php?" + params
+  );
+
+  if (!response.ok) return null;
+
+  const data = await response.json();
+
+  const page = Object.values(
+    data.query?.pages || {}
+  )[0];
+
+  if (!page?.thumbnail?.source) return null;
+
+  return {
+    pageid: `wiki-${page.pageid}`,
+    src: page.thumbnail.source,
+    title: page.pageimage || article
+  };
+}
+
   async function resolve(key, query, width = 1400) {
     if (fixedImages[key]) {
       return { pageid: `fixed-${key}`, src: fixedImages[key], original: fixedImages[key], title: key };
